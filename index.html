@@ -383,7 +383,7 @@ function taskView(id) {
   function speakView() {
     const secs = T.sec;
     view.innerHTML = head() + '<section class="box stack"><p class="phase" role="status">' + (mr ? "🔴 Merekam · bicara sekarang, keras-keras!" : "Bicara sekarang, keras-keras!") + '</p><p class="timer" id="tm" role="timer">' + secs + '</p><div class="bar"><span id="tb" style="width:0"></span></div>' +
-      '<div class="row c"><button type="button" class="btn" data-a="early">⏹ Selesai</button><button type="button" class="btn ghost" data-a="cancel">Batal</button></div></section>';
+      '<div class="row c"><button type="button" class="btn" data-a="early">⏹ Selesai, lanjut</button><button type="button" class="btn ghost" data-a="cancel">Batal</button></div></section>';
     const t0 = Date.now(); clearInterval(iv);
     H.early = () => { clearInterval(iv); finish(); };
     iv = setInterval(() => {
