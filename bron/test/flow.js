@@ -45,7 +45,7 @@ const ok = (c, m) => { if (!c) { console.log("FOUT:", m); process.exitCode = 1; 
   await p.screenshot({ path: shots + "/teks.png", fullPage: true });
   // taak met opname
   await p.goto("http://localhost:8131/#/tugas"); await p.locator(".list .item").first().click();
-  await p.click("[data-a=start]"); await p.waitForSelector("[data-a=skipprep]"); await p.click("[data-a=skipprep]");
+  await p.click("[data-a=start]"); await p.waitForSelector("[data-a=early]"); ok((await p.locator(".phase").innerText()).includes("Merekam"), "opname loopt na knop"); await p.screenshot({ path: shots + "/opname.png" });
   await p.waitForTimeout(1500); await p.click("[data-a=early]");
   await p.waitForSelector("#sharebtn:not([disabled])", { timeout: 10000 });
   ok((await p.locator("#wavinfo").innerText()).includes(".wav"), "opname als wav: " + await p.locator("#wavinfo").innerText());

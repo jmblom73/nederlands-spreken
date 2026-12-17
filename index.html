@@ -362,7 +362,7 @@ const MR = window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevi
 function taskList() {
   const ls = DATA.speak.filter(r => lvlOK(r.l));
   const grp = (p, t, d) => { const it = ls.filter(r => r.part === p); return it.length ? "<h2>" + t + '</h2><p class="muted">' + d + '</p><div class="list">' + it.map(r => '<button type="button" class="item" data-a="go" data-h="#/tugas/' + encodeURIComponent(r.id) + '"><span lang="nl">' + esc(r.sit) + '</span><span class="tag">' + r.l + "</span></button>").join("") + "</div>" : ""; };
-  view.innerHTML = back("#/", "Beranda") + '<div><h1>⏱️ Tugas bicara</h1><p class="muted" style="margin-top:.25rem">Seperti ujian Spreken: baca situasinya, bersiap sebentar, lalu bicara dengan batas waktu. Jawabanmu direkam. Setelah itu kamu bisa mendengarkannya lagi dan mengirimnya ke gurumu lewat WhatsApp.</p></div>' +
+  view.innerHTML = back("#/", "Beranda") + '<div><h1>⏱️ Tugas bicara</h1><p class="muted" style="margin-top:.25rem">Seperti ujian Spreken: baca dan dengarkan situasinya, pikirkan jawabanmu, lalu tekan <b>Saya siap, rekam</b> dan bicara dengan batas waktu. Setelah itu kamu bisa mendengarkannya lagi dan mengirimnya ke gurumu lewat WhatsApp.</p></div>' +
     (MR ? "" : '<p class="note warn">Browser ini tidak bisa merekam. Pakai Google Chrome atau Microsoft Edge versi terbaru.</p>') + lvlSeg() +
     grp(1, "Bagian 1: jawaban pendek", "Satu atau dua kalimat. 20 detik.") + grp(2, "Bagian 2: jawaban lebih panjang", "Beri pendapat, alasan, atau contoh. 30 detik.");
   H = { lvl: lvlH(taskList) };
@@ -373,43 +373,36 @@ function taskView(id) {
   const stopAll = () => { clearInterval(iv); try { if (mr && mr.state !== "inactive") mr.stop(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
   cleanup = () => { stopAll(); if (url) URL.revokeObjectURL(url); };
   const head = () => back("#/tugas", "Semua tugas") + '<section class="box stack"><p class="kicker">Spreken · Bagian ' + T.part + " · " + T.l + '</p><p lang="nl" style="font-size:1.2rem;font-weight:600">' + esc(T.sit) + '</p><div class="row"><button type="button" class="btn ghost" data-a="ps">🔊 Dengarkan soal</button></div><details><summary>🇮🇩 Terjemahan</summary><p style="margin-top:.5rem">' + esc(T.help) + "</p></details></section>";
+  // Leerling leest en luistert zelf rustig; met één knop start de opname (piep) en de spreektijd.
   function idle(msg) {
-    view.innerHTML = head() + '<section class="box stack" style="text-align:center"><p>Kamu punya <b>' + T.prep + " detik</b> untuk bersiap dan <b>" + T.sec + " detik</b> untuk berbicara.</p>" +
-      (MR ? '<label class="row c"><input type="checkbox" data-c="rec"' + (recOn ? " checked" : "") + "> Rekam jawabanku</label>" : "") +
+    view.innerHTML = head() + '<section class="box stack" style="text-align:center"><p>Baca dan dengarkan soalnya. Pikirkan jawabanmu dengan tenang. Sudah siap? Tekan tombol di bawah: terdengar bunyi bip, ' + (MR ? "rekaman mulai, " : "") + "dan kamu punya <b>" + T.sec + " detik</b> untuk berbicara.</p>" +
       (msg ? '<p class="note warn">' + msg + "</p>" : "") +
-      '<div class="row c"><button type="button" class="btn big" data-a="start">▶ Mulai</button></div></section>';
-    H.rec = t => { recOn = t.checked; };
+      '<div class="row c"><button type="button" class="btn big' + (MR ? " rec" : "") + '" data-a="start">' + (MR ? "🔴 Saya siap, rekam" : "▶ Saya siap, mulai bicara") + "</button></div>" +
+      (MR ? "" : '<p class="muted">Browser ini tidak bisa merekam. Pakai Google Chrome atau Microsoft Edge kalau mau mengirim jawabanmu ke gurumu.</p>') + "</section>";
   }
-  function phase(kind, secs, next) {
-    const lbl = kind === "prep" ? "Bersiap: pikirkan jawabanmu" : (recOn ? "🔴 Merekam · bicara sekarang, keras-keras!" : "Bicara sekarang, keras-keras!");
-    view.innerHTML = head() + '<section class="box stack"><p class="phase" role="status">' + lbl + '</p><p class="timer" id="tm" role="timer">' + secs + '</p><div class="bar"><span id="tb" style="width:0"></span></div><div class="row c">' +
-      (kind === "speak" ? '<button type="button" class="btn" data-a="early">Selesai</button>' : '<button type="button" class="btn" data-a="skipprep">Langsung bicara</button>') + '<button type="button" class="btn ghost" data-a="cancel">Batal</button></div></section>';
+  function speakView() {
+    const secs = T.sec;
+    view.innerHTML = head() + '<section class="box stack"><p class="phase" role="status">' + (mr ? "🔴 Merekam · bicara sekarang, keras-keras!" : "Bicara sekarang, keras-keras!") + '</p><p class="timer" id="tm" role="timer">' + secs + '</p><div class="bar"><span id="tb" style="width:0"></span></div>' +
+      '<div class="row c"><button type="button" class="btn" data-a="early">⏹ Selesai</button><button type="button" class="btn ghost" data-a="cancel">Batal</button></div></section>';
     const t0 = Date.now(); clearInterval(iv);
-    H.early = () => { clearInterval(iv); next(); };
-    H.skipprep = () => { clearInterval(iv); next(); };
+    H.early = () => { clearInterval(iv); finish(); };
     iv = setInterval(() => {
       const el = (Date.now() - t0) / 1000, left = Math.max(0, secs - el);
       const tm = $("#tm"), tb = $("#tb"); if (!tm) { clearInterval(iv); return; }
       tm.textContent = Math.ceil(left); tb.style.width = Math.min(100, el / secs * 100) + "%";
-      if (left <= 0) { clearInterval(iv); next(); }
+      if (left <= 0) { clearInterval(iv); finish(); }
     }, 200);
   }
   async function start() {
-    hush(); wav = null; if (url) { URL.revokeObjectURL(url); url = ""; }
-    if (recOn) {
+    hush(); wav = null; mr = null; if (url) { URL.revokeObjectURL(url); url = ""; }
+    if (MR) {
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
       catch (e) { idle(SR_ERR[e && e.name === "NotFoundError" ? "audio-capture" : "not-allowed"]); return; }
-    }
-    phase("prep", T.prep, speak);
-  }
-  function speak() {
-    beep();
-    if (recOn && stream) {
       chunks = [];
-      try { mr = new MediaRecorder(stream); } catch (e) { mr = null; }
-      if (mr) { mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); }
+      try { mr = new MediaRecorder(stream); mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; } catch (e) { mr = null; }
     }
-    phase("speak", T.sec, finish);
+    beep();
+    setTimeout(() => { if (mr) { try { mr.start(); } catch (e) { mr = null; } } speakView(); }, 350);
   }
   function finish() {
     beep();
@@ -424,7 +417,7 @@ function taskView(id) {
       '<div><h3>Cek dirimu</h3><p class="muted">Centang yang sudah kamu lakukan.</p><ul class="checks" style="margin-top:.5rem">' + T.check.map((c, i) => '<li><label><input type="checkbox" data-ci="' + i + '"><span>' + esc(c) + "</span></label></li>").join("") + "</ul></div></section>" +
       '<section class="box stack"><h3>📤 Kirim ke gurumu</h3>' +
       (blob ? '<p class="muted">Gurumu mendengarkan rekamanmu dan memberi masukan. Pesan berisi tugasnya dan hasil cek-mu.</p><div class="row"><button type="button" class="btn wa" data-a="share" id="sharebtn" disabled>Kirim lewat WhatsApp</button><button type="button" class="btn ghost" data-a="dl" id="dlbtn" disabled>💾 Simpan rekaman</button></div><div id="shareout"></div>'
-        : '<p class="muted">Tidak ada rekaman. Centang <b>Rekam jawabanku</b> dan coba lagi kalau gurumu mau mendengar jawabanmu.</p>') + "</section>";
+        : '<p class="muted">Tidak ada rekaman. Buka halaman ini di Google Chrome atau Microsoft Edge dan izinkan mikrofon kalau gurumu mau mendengar jawabanmu.</p>') + "</section>";
     if (!blob) return;
     wav = await toWav(blob).catch(() => null);
     const file = wav || blob, ext = wav ? "wav" : (/ogg/.test(blob.type) ? "ogg" : /mp4/.test(blob.type) ? "m4a" : "webm");
