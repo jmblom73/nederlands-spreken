@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spreken · Latihan bicara bahasa Belanda</title>
+<meta name="description" content="Latihan berbicara bahasa Belanda (A2–B1): menirukan kalimat dengan pengenalan suara, tugas bicara seperti ujian, merekam dan mengirim ke guru.">
+<meta name="theme-color" content="#C2255C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #F3F5FB; --surface: #FFFFFF; --fg: #141B33; --muted: #536083; --line: #DCE1EE;
+  --accent: #C2255C; --accent-2: #3B5BDB; --accent-fg: #FFFFFF; --good: #2B8A3E; --bad: #C92A2A; --warn: #E67700;
+  --good-bg: #E6F4EA; --bad-bg: #FDECEC; --soft: #FCE8F0;
+  --shadow: 0 1px 2px rgba(20, 27, 51, .06), 0 6px 18px rgba(20, 27, 51, .06);
+  --font-text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --fs: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A0F1E; --surface: #131A2E; --fg: #E9EDF8; --muted: #9CA7C8; --line: #26304E;
+    --accent: #F06595; --accent-2: #8FAEFF; --accent-fg: #0A0F1E; --good: #69DB7C; --bad: #FF8787; --warn: #FFA94D;
+    --good-bg: #13301D; --bad-bg: #3A1717; --soft: #2A1424;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .28);
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.55 var(--font-text); }
+main { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+h1 { font-size: 1.375rem; } h2 { font-size: 1.2rem; } h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--accent-2); }
+.top { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top .mark { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #F76707, #C2255C 55%, #3B5BDB); color: #fff; font-size: 1.3rem; }
+.top .ttl { flex: 1; min-width: 0; }
+.top .ttl small { color: var(--muted); display: block; font-size: .8rem; }
+.top button { min-width: 2.5rem; }
+.stack { display: grid; gap: 1rem; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem 1.125rem; }
+.muted { color: var(--muted); }
+.kicker { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.note { padding: .75rem 1rem; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--accent); }
+.note.warn { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); border-left-color: var(--warn); }
+.cards { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.card { display: grid; gap: .25rem; text-align: left; width: 100%; padding: 1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); box-shadow: var(--shadow); cursor: pointer; font: inherit; }
+.card:hover { border-color: var(--accent); }
+.card .ic { font-size: 1.75rem; line-height: 1; }
+.card b { font-size: 1.05rem; }
+.list { display: grid; gap: .5rem; }
+.item { display: flex; gap: .75rem; align-items: center; width: 100%; padding: .75rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.item:hover { border-color: var(--accent); }
+.item span:first-child { flex: 1; min-width: 0; }
+.tag { font-size: .75rem; font-weight: 600; padding: .1rem .45rem; border-radius: 6px; background: var(--soft); color: var(--accent); white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.row.c { justify-content: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2.75rem; padding: .5rem 1rem; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-fg); font: 600 1rem var(--font-text); cursor: pointer; text-decoration: none; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.btn.big { min-height: 3.5rem; font-size: 1.125rem; padding: .75rem 1.5rem; border-radius: 999px; }
+.btn.rec { background: var(--bad); color: #fff; }
+.btn.wa { background: #25D366; color: #06301A; }
+.linkbtn { border: 0; background: none; color: var(--accent-2); font: 600 1rem var(--font-text); cursor: pointer; padding: .25rem 0; }
+.seg { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); color: var(--accent); font: 600 .9375rem var(--font-text); padding: .4rem .9rem; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+select, input[type=text], input[type=tel] { min-height: 2.75rem; padding: .4rem .6rem; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; max-width: 100%; }
+.say { text-align: center; display: grid; gap: .875rem; }
+.say .nl { font-size: 1.5rem; font-weight: 600; line-height: 1.4; }
+.say .nl.hide { color: var(--muted); font-size: 1rem; font-weight: 400; }
+.tr { color: var(--muted); font-style: italic; }
+.w { padding: 0 .1rem; border-radius: 4px; }
+.w.hit { background: var(--good-bg); color: var(--good); }
+.w.miss { background: var(--bad-bg); color: var(--bad); text-decoration: underline wavy; }
+.heard { font-size: .95rem; }
+.score { font-size: 1.25rem; font-weight: 700; }
+.score.ok { color: var(--good); } .score.mid { color: var(--warn); } .score.low { color: var(--bad); }
+.mic { width: 5.5rem; height: 5.5rem; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 2.2rem; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); justify-self: center; }
+.mic.on { background: var(--bad); color: #fff; animation: pulse 1.2s infinite; }
+.mic:disabled { opacity: .45; cursor: default; animation: none; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 50%, transparent); } 50% { box-shadow: 0 0 0 14px transparent; } }
+.timer { font-size: 3rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.phase { text-align: center; font-weight: 700; font-size: 1.15rem; }
+.bar { height: .5rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); transition: width .2s linear; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.checks label { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
+.checks input { width: 1.2rem; height: 1.2rem; margin-top: .15rem; accent-color: var(--accent); flex: none; }
+details > summary { cursor: pointer; font-weight: 600; color: var(--accent-2); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.wbtn { display: grid; gap: .1rem; padding: .75rem; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; text-align: center; }
+.wbtn b { font-size: 1.3rem; }
+.wbtn.ok { border-color: var(--good); background: var(--good-bg); }
+.wbtn.no { border-color: var(--bad); background: var(--bad-bg); }
+.wbtn.sel { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+audio { width: 100%; }
+footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 2rem; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } .bar span { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark" aria-hidden="true">🗣️</div>
+  <div class="ttl"><b>Spreken</b><small>Latihan bicara bahasa Belanda</small></div>
+  <button type="button" class="btn ghost" data-a="fs" data-d="-1" aria-label="Huruf lebih kecil">A−</button>
+  <button type="button" class="btn ghost" data-a="fs" data-d="1" aria-label="Huruf lebih besar">A+</button>
+</header>
+<main id="view" class="stack" aria-live="polite"></main>
+<footer><p>© 2026 jmblom73 · Bagian dari <a href="https://claude.ai/artifact/Tf3MGUDgRG35R46czxtCeg" target="_blank" rel="noopener">Nederlands Oefenen</a></p></footer>
+<script>
+const DATA = /*DATA*/null;
+const MAIN_APP = "https://claude.ai/artifact/Tf3MGUDgRG35R46czxtCeg";
+const KEY = "nederlands-spreken";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const view = $("#view");
+
+/* ---------- instellingen (alleen op dit apparaat) ---------- */
+const P = Object.assign({ lvl: "A2", rate: 0.9, fs: 100, wa: "", pos: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+const saveP = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const applyFs = () => { document.documentElement.style.setProperty("--fs", P.fs + "%"); };
+applyFs();
+const lvlOK = l => P.lvl === "B1" || l !== "B1";
+
+/* ---------- stem (voorlezen) ---------- */
+let VOICES = [];
+const loadVoices = () => { try { VOICES = speechSynthesis.getVoices().filter(v => /^nl([-_]|$)/i.test(v.lang)); VOICES.sort((a, b) => (/nl[-_]NL/i.test(b.lang) - /nl[-_]NL/i.test(a.lang))); } catch (e) { VOICES = []; } };
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(text, slow, who, onEnd) {
+  if (!("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const u = new SpeechSynthesisUtterance(text);
+  const v = VOICES.length ? VOICES[(who || 0) % VOICES.length] : null;
+  u.lang = "nl-NL"; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
+  u.rate = slow ? Math.max(.55, P.rate - .25) : P.rate;
+  if (who === 1 && VOICES.length < 2) u.pitch = 1.3;
+  let done = false; const end = () => { if (done) return; done = true; if (onEnd) onEnd(); };
+  u.onend = u.onerror = end;
+  setTimeout(end, text.length * 130 / u.rate + 4000);
+  try { speechSynthesis.speak(u); } catch (e) { end(); }
+}
+const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+
+/* ---------- spraakherkenning (browser, nl-NL, internet nodig) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function listen(onDone, onState) {
+  if (!SR) { onDone({ err: "nosr" }); return; }
+  stopListen();
+  hush();
+  const r = new SR(); rec = r;
+  r.lang = "nl-NL"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let alts = [], last = "", err = null, ended = false;
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    last = Array.from(e.results).map(x => x[0].transcript).join(" ");
+    if (onState) onState("hear", last);
+    if (res.isFinal) alts = Array.from(res).map(a => a.transcript);
+  };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => { if (ended) return; ended = true; if (rec === r) rec = null; if (!alts.length && last) alts = [last]; onDone({ alts, err: alts.length ? null : (err || "nospeech") }); };
+  try { r.start(); if (onState) onState("on"); } catch (e) { ended = true; onDone({ err: "start" }); }
+}
+function stopListen() { if (rec) { try { rec.stop(); } catch (e) {} } }
+const SR_ERR = {
+  nosr: "Browser ini tidak bisa mengenali suara. Buka halaman ini di <b>Google Chrome</b> atau <b>Microsoft Edge</b>.",
+  "not-allowed": "Mikrofon diblokir. Klik ikon gembok atau mikrofon di kiri alamat web, pilih <b>Izinkan</b> (Allow) untuk mikrofon, lalu muat ulang halaman.",
+  "service-not-allowed": "Pengenalan suara tidak diizinkan di browser ini. Coba Google Chrome atau Microsoft Edge.",
+  "audio-capture": "Mikrofon tidak ditemukan. Periksa apakah mikrofon laptopmu menyala.",
+  network: "Pengenalan suara perlu internet. Periksa koneksi internetmu.",
+  nospeech: "Tidak ada suara yang terdengar. Tekan mikrofon dan langsung bicara, keras dan jelas.",
+  "no-speech": "Tidak ada suara yang terdengar. Tekan mikrofon dan langsung bicara, keras dan jelas.",
+  aborted: "Dihentikan.",
+  start: "Mikrofon belum siap. Tunggu sebentar lalu coba lagi."
+};
+
+/* ---------- vergelijken: wat zei de leerling? ---------- */
+const NUM = { nul: "0", één: "1", twee: "2", drie: "3", vier: "4", vijf: "5", zes: "6", zeven: "7", acht: "8", negen: "9", tien: "10", elf: "11", twaalf: "12", dertien: "13", veertien: "14", vijftien: "15", zestien: "16", zeventien: "17", achttien: "18", negentien: "19", twintig: "20", dertig: "30", veertig: "40", vijftig: "50", zestig: "60", zeventig: "70", tachtig: "80", negentig: "90", honderd: "100", duizend: "1000" };
+const norm = w => { w = w.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]/gu, ""); w = w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return NUM[w] || (w === "een" ? "een" : w); };
+const words = t => String(t).split(/\s+/).filter(Boolean);
+function compare(target, heard) {
+  const T = words(target), t = T.map(w => norm(w.replace(/[’']/g, ""))), g = words(heard.replace(/(\d)[.,](\d)/g, "$1$2")).map(w => norm(w.replace(/[’']/g, ""))).filter(Boolean);
+  const tt = t.map(x => x.replace(/[.,]/g, ""));
+  const n = tt.length, m = g.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = tt[i] && tt[i] === g[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hitAt = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m) { if (tt[i] && tt[i] === g[j]) { hitAt[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  const of = tt.filter(Boolean).length, hit = hitAt.filter(Boolean).length;
+  return { hit, of, pct: of ? Math.round(hit / of * 100) : 0, html: T.map((w, k) => tt[k] ? '<span class="w ' + (hitAt[k] ? "hit" : "miss") + '">' + esc(w) + "</span>" : esc(w)).join(" ") };
+}
+const best = (target, alts) => alts.map(a => Object.assign(compare(target, a), { said: a })).sort((a, b) => b.pct - a.pct)[0];
+const verdict = p => p >= 90 ? ["ok", "Bagus sekali! 🎉"] : p >= 70 ? ["ok", "Bagus! Hampir semua kata terdengar."] : p >= 45 ? ["mid", "Lumayan. Dengarkan lagi kata yang merah, lalu coba lagi."] : ["low", "Belum terdengar jelas. Dengarkan contohnya, bicara pelan dan jelas, lalu coba lagi."];
+
+/* ---------- router ---------- */
+let H = {}, cleanup = null;
+function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+window.addEventListener("hashchange", route);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a;
+  if (a === "fs") { P.fs = Math.min(140, Math.max(85, P.fs + 10 * +b.dataset.d)); saveP(); applyFs(); return; }
+  if (a === "go") { go(b.dataset.h); return; }
+  if (H[a]) H[a](b, e);
+});
+document.addEventListener("change", e => { const t = e.target.closest("[data-c]"); if (t && H[t.dataset.c]) H[t.dataset.c](t); });
+function route() {
+  if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+  hush(); stopListen();
+  const p = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  H = {};
+  if (p[0] === "zinnen" && p[1]) sentSet(p[1]);
+  else if (p[0] === "zinnen") sentList();
+  else if (p[0] === "teks" && p[1]) textView(p[1]);
+  else if (p[0] === "teks") textList();
+  else if (p[0] === "tugas" && p[1]) taskView(p[1]);
+  else if (p[0] === "tugas") taskList();
+  else if (p[0] === "ucap") pairView();
+  else if (p[0] === "bantuan") helpView();
+  else home();
+  window.scrollTo(0, 0);
+}
+const back = (h, t) => '<div><button type="button" class="linkbtn" data-a="go" data-h="' + h + '">‹ ' + t + "</button></div>";
+const lvlSeg = () => '<div class="row"><span class="muted">Level:</span><div class="seg" role="group" aria-label="Level">' + ["A2", "B1"].map(l => '<button type="button" data-a="lvl" data-l="' + l + '" aria-pressed="' + (P.lvl === l) + '">' + l + "</button>").join("") + '</div><small class="muted">' + (P.lvl === "A2" ? "hanya A2" : "A2 dan B1") + "</small></div>";
+const lvlH = redraw => b => { P.lvl = b.dataset.l; saveP(); redraw(); };
+const srNote = () => SR ? "" : '<p class="note warn">' + SR_ERR.nosr + " Merekam dan mengirim jawaban tetap bisa.</p>";
+const voiceNote = () => ("speechSynthesis" in window) && !VOICES.length ? '<p class="note warn">Suara bahasa Belanda belum ditemukan di komputer ini, jadi kalimat mungkin dibacakan dengan suara lain. Pakai Microsoft Edge atau Google Chrome, atau tambahkan suara Belanda (Windows: Pengaturan › Waktu &amp; bahasa › Ucapan › Tambahkan suara › Nederlands).</p>' : "";
+
+/* ---------- home ---------- */
+function home() {
+  const nS = DATA.sets.reduce((a, s) => a + s.rows.length, 0);
+  view.innerHTML =
+    '<section class="box stack"><div><p class="kicker">Selamat datang</p><h1>Latihan bicara bahasa Belanda</h1></div>' +
+    "<p>Di sini kamu berlatih <b>berbicara</b>: kamu mendengar kalimat bahasa Belanda, lalu mengucapkannya sendiri. Komputer mendengarkan dan menunjukkan kata mana yang sudah jelas. Kamu juga bisa merekam jawabanmu dan mengirimnya ke gurumu lewat WhatsApp.</p>" +
+    '<p class="muted"><small>Perlu internet dan mikrofon. Paling bagus di Google Chrome atau Microsoft Edge. Pelajaran lain, kemajuanmu, dan umpan balik dari Claude ada di aplikasi <a href="' + MAIN_APP + '" target="_blank" rel="noopener">Nederlands Oefenen</a>.</small></p></section>' +
+    srNote() + voiceNote() + lvlSeg() +
+    '<div class="cards">' +
+    card("#/zinnen", "💬", "Ucapkan kalimat", nS.toLocaleString("id-ID") + " kalimat sehari-hari per tema. Dengarkan, ucapkan, lihat hasilnya.") +
+    card("#/teks", "🎧", "Dialog dan teks", DATA.texts.length + " dialog dan pengumuman dari Luisteren. Tirukan kalimat demi kalimat.") +
+    card("#/tugas", "⏱️", "Tugas bicara (ujian)", DATA.speak.length + " tugas seperti ujian Spreken. Rekam jawabanmu dan kirim ke gurumu.") +
+    card("#/ucap", "👄", "Pelafalan", "Bunyi yang sulit dan pasangan kata seperti zon – zoon. Apakah komputer mendengar kata yang benar?") +
+    "</div>" +
+    '<details class="box"><summary>⚙️ Pengaturan</summary><div class="stack" style="margin-top:.75rem">' +
+    '<label class="row"><span style="min-width:9rem">Kecepatan suara</span><input type="range" min="0.6" max="1.2" step="0.05" value="' + P.rate + '" data-c="rate" aria-label="Kecepatan suara" style="flex:1"><b id="rv">' + P.rate.toFixed(2).replace(".", ",") + "</b></label>" +
+    '<label class="row"><span style="min-width:9rem">Nomor WhatsApp guru</span><input type="tel" inputmode="tel" placeholder="mis. 31612345678" value="' + esc(P.wa) + '" data-c="wa" style="flex:1" aria-label="Nomor WhatsApp guru"></label>' +
+    '<p class="muted"><small>Nomor dengan kode negara, tanpa + dan tanpa 0 di depan (Belanda: 31…). Boleh dikosongkan: WhatsApp lalu bertanya kepada siapa pesannya dikirim. Semua pengaturan hanya tersimpan di perangkat ini.</small></p>' +
+    '<div class="row"><button type="button" class="btn ghost" data-a="test">🎤 Tes mikrofon</button><button type="button" class="btn ghost" data-a="go" data-h="#/bantuan">❓ Bantuan</button></div><p id="testout" class="muted" aria-live="polite"></p></div></details>';
+  H = {
+    lvl: lvlH(home),
+    rate: t => { P.rate = +t.value; saveP(); $("#rv").textContent = P.rate.toFixed(2).replace(".", ","); say("Dit is de snelheid van de stem.") },
+    wa: t => { P.wa = t.value.replace(/\D/g, "").replace(/^0+/, ""); t.value = P.wa; saveP(); },
+    test: () => {
+      const o = $("#testout"); o.textContent = "Ucapkan: Goedemorgen, hoe gaat het?";
+      listen(r => { o.innerHTML = r.err ? SR_ERR[r.err] || ("Kesalahan: " + esc(r.err)) : "✅ Terdengar: <b lang=\"nl\">" + esc(r.alts[0]) + "</b>"; }, (s, t) => { if (s === "hear") o.textContent = "… " + t; });
+    }
+  };
+}
+const card = (h, ic, t, d) => '<button type="button" class="card" data-a="go" data-h="' + h + '"><span class="ic" aria-hidden="true">' + ic + "</span><b>" + t + '</b><span class="muted">' + d + "</span></button>";
+
+/* ---------- één zin nazeggen (gedeeld door zinnen, teksten en voorbeeldantwoorden) ---------- */
+// item: { nl, tr, who }  opts: { pos, of, prev, next, title }
+function sayBox(item, o) {
+  const st = { hide: !!P.hide, tr: false, res: null, listening: false };
+  function draw() {
+    const box = $("#saybox"); if (!box) return;
+    box.innerHTML =
+      '<p class="kicker">' + esc(o.title || "") + (o.of ? " · kalimat " + (o.pos + 1) + " dari " + o.of : "") + "</p>" +
+      (o.of ? '<div class="bar" aria-hidden="true"><span style="width:' + Math.round((o.pos + 1) / o.of * 100) + '%"></span></div>' : "") +
+      (st.hide && !st.res ? '<p class="nl hide">Teks disembunyikan. Dengarkan, lalu tirukan.</p>' : '<p class="nl" lang="nl">' + (st.res ? st.res.html : esc(item.nl)) + "</p>") +
+      (st.tr && item.tr ? '<p class="tr" lang="id">' + esc(item.tr) + "</p>" : "") +
+      '<div class="row c"><button type="button" class="btn ghost" data-a="play">🔊 Dengarkan</button><button type="button" class="btn ghost" data-a="slow">🐢 Pelan</button>' +
+      (item.tr ? '<button type="button" class="btn ghost" data-a="tr" aria-pressed="' + st.tr + '">🇮🇩 ' + (st.tr ? "Sembunyikan terjemahan" : "Terjemahan") + "</button>" : "") +
+      '<button type="button" class="btn ghost" data-a="hide" aria-pressed="' + st.hide + '">' + (st.hide ? "Tampilkan teks" : "Sembunyikan teks") + "</button></div>" +
+      '<button type="button" class="mic' + (st.listening ? " on" : "") + '" data-a="mic" aria-label="' + (st.listening ? "Berhenti mendengarkan" : "Ucapkan kalimatnya") + '"' + (SR ? "" : " disabled") + ">🎤</button>" +
+      '<p class="muted" id="micinfo">' + (st.listening ? "Bicara sekarang …" : SR ? "Tekan 🎤 lalu ucapkan kalimatnya." : "Pengenalan suara tidak tersedia di browser ini. Ucapkan kalimatnya keras-keras saja.") + "</p>" +
+      (st.res ? (st.res.err ? '<p class="note warn">' + (SR_ERR[st.res.err] || esc(st.res.err)) + "</p>" :
+        '<div><p class="score ' + verdict(st.res.pct)[0] + '">' + st.res.pct + "% · " + st.res.hit + " dari " + st.res.of + " kata</p><p>" + verdict(st.res.pct)[1] + '</p><p class="heard muted">Komputer mendengar: <i lang="nl">' + esc(st.res.said) + "</i></p></div>") : "") +
+      '<div class="row c">' + (o.prev ? '<button type="button" class="btn ghost" data-a="prev">‹ Sebelumnya</button>' : "") + (o.next ? '<button type="button" class="btn" data-a="next">Berikutnya ›</button>' : "") + "</div>";
+  }
+  const h = {
+    play: () => say(item.nl, false, item.who),
+    slow: () => say(item.nl, true, item.who),
+    tr: () => { st.tr = !st.tr; draw(); },
+    hide: () => { st.hide = !st.hide; P.hide = st.hide; saveP(); draw(); },
+    mic: () => {
+      if (st.listening) { stopListen(); return; }
+      st.listening = true; st.res = null; draw();
+      listen(r => {
+        st.listening = false;
+        st.res = r.err ? { err: r.err } : best(item.nl, r.alts);
+        if (r.err === "aborted") st.res = null;
+        draw();
+      }, (s, t) => { const m = $("#micinfo"); if (m && s === "hear") m.textContent = "… " + t; });
+    },
+    prev: () => o.prev && o.prev(), next: () => o.next && o.next()
+  };
+  return { html: '<section class="box say" id="saybox"></section>', draw, h, auto: () => say(item.nl, false, item.who) };
+}
+
+/* ---------- zinnen ---------- */
+function sentList() {
+  const k = DATA.sets.filter(s => s.kind === "k"), w = DATA.sets.filter(s => s.kind === "w" && s.rows.some(r => lvlOK(r[2])));
+  const it = s => { const n = s.kind === "k" ? s.rows.length : s.rows.filter(r => lvlOK(r[2])).length, pos = P.pos["z:" + s.id] || 0; return '<button type="button" class="item" data-a="go" data-h="#/zinnen/' + encodeURIComponent(s.id) + '"><span><b lang="nl">' + esc(s.nl) + '</b><br><small class="muted">' + esc(s.idn) + "</small></span>" + (pos ? '<span class="tag">' + Math.min(pos, n) + "/" + n + "</span>" : '<span class="tag">' + n + "</span>") + "</button>"; };
+  view.innerHTML = back("#/", "Beranda") + '<div><h1>💬 Ucapkan kalimat</h1><p class="muted" style="margin-top:.25rem">Pilih tema. Dengarkan kalimatnya, tekan 🎤, lalu ucapkan. Kata hijau terdengar jelas; kata merah belum. Coba sampai hampir semua hijau.</p></div>' +
+    srNote() + lvlSeg() +
+    '<h2>Kalimat untuk situasi sehari-hari</h2><div class="list">' + k.map(it).join("") + "</div>" +
+    '<h2>Kalimat contoh dari tema kata</h2><input type="text" placeholder="Cari tema …" data-c="q" aria-label="Cari tema" id="q"><div class="list" id="wl">' + w.map(it).join("") + "</div>";
+  H = { lvl: lvlH(sentList), q: t => { const q = t.value.toLowerCase(); $$("#wl .item").forEach(b => { b.hidden = q && !b.textContent.toLowerCase().includes(q); }); } };
+  $("#q").addEventListener("input", e => H.q(e.target));
+}
+function sentSet(id, start) {
+  const s = DATA.sets.find(x => x.id === id); if (!s) return go("#/zinnen");
+  const rows = s.kind === "k" ? s.rows : s.rows.filter(r => lvlOK(r[2]));
+  if (!rows.length) return go("#/zinnen");
+  let i = start != null ? start : Math.min(P.pos["z:" + id] || 0, rows.length - 1);
+  if (i >= rows.length) i = 0;
+  const show = () => {
+    P.pos["z:" + id] = i; saveP();
+    const b = sayBox({ nl: rows[i][0], tr: rows[i][1] }, { title: s.nl, pos: i, of: rows.length, prev: i > 0 ? () => { i--; show(); b2(); } : null, next: () => { i++; if (i >= rows.length) { P.pos["z:" + id] = rows.length; saveP(); doneView(); } else { show(); b2(); } } });
+    view.innerHTML = back("#/zinnen", "Semua tema") + '<div><h1 lang="nl">' + esc(s.nl) + '</h1><p class="muted">' + esc(s.idn) + "</p></div>" + b.html;
+    H = Object.assign({}, b.h); b.draw();
+    cur = b;
+  };
+  let cur = null; const b2 = () => cur && cur.auto();
+  const doneView = () => {
+    view.innerHTML = back("#/zinnen", "Semua tema") + '<section class="box stack" style="text-align:center"><p style="font-size:3rem">🎉</p><h2>Semua ' + rows.length + ' kalimat sudah kamu ucapkan!</h2><p>Coba sekali lagi dengan teks disembunyikan, atau pilih tema lain.</p><div class="row c"><button type="button" class="btn" data-a="again">Dari awal</button><button type="button" class="btn ghost" data-a="go" data-h="#/zinnen">Tema lain</button></div></section>';
+    H = { again: () => { i = 0; show(); b2(); } };
+  };
+  show();
+}
+
+/* ---------- teksten (dialogen en mededelingen) ---------- */
+function textList() {
+  const ls = DATA.texts.filter(r => lvlOK(r.l));
+  view.innerHTML = back("#/", "Beranda") + '<div><h1>🎧 Dialog dan teks</h1><p class="muted" style="margin-top:.25rem">Teks yang sama dengan Luisteren di Nederlands Oefenen. Di sini kamu menirukan setiap kalimat dan komputer memeriksa pengucapanmu.</p></div>' +
+    srNote() + lvlSeg() + '<div class="list">' + ls.map(r => '<button type="button" class="item" data-a="go" data-h="#/teks/' + encodeURIComponent(r.id) + '"><span><b lang="nl">' + esc(r.title) + '</b><br><small class="muted">' + esc(r.kind) + " · " + r.lines.length + ' kalimat</small></span><span class="tag">' + r.l + "</span></button>").join("") + "</div>";
+  H = { lvl: lvlH(textList) };
+}
+function textView(id) {
+  const R = DATA.texts.find(x => x.id === id); if (!R) return go("#/teks");
+  let i = 0, cur = null;
+  const show = (auto) => {
+    const ln = R.lines[i];
+    cur = sayBox({ nl: ln[1], tr: ln[2], who: ln[0] }, { title: (R.lines.some(l => l[0] === 1) ? (ln[0] ? "Orang 2" : "Orang 1") : "Teks"), pos: i, of: R.lines.length, prev: i > 0 ? () => { i--; show(true); } : null, next: () => { i++; if (i >= R.lines.length) done(); else show(true); } });
+    view.innerHTML = back("#/teks", "Semua teks") + '<div><p class="kicker">' + esc(R.kind) + " · " + R.l + '</p><h1 lang="nl">' + esc(R.title) + "</h1></div>" + cur.html +
+      '<details class="box"><summary>Lihat seluruh teks</summary><div class="stack" style="margin-top:.75rem">' + R.lines.map((l, k) => '<p' + (k === i ? ' style="font-weight:700"' : "") + '><span lang="nl">' + esc(l[1]) + '</span><br><small class="tr">' + esc(l[2]) + "</small></p>").join("") + "</div></details>";
+    H = Object.assign({}, cur.h); cur.draw(); if (auto) cur.auto();
+  };
+  const done = () => {
+    view.innerHTML = back("#/teks", "Semua teks") + '<section class="box stack" style="text-align:center"><p style="font-size:3rem">🎉</p><h2>Semua kalimat sudah kamu ucapkan!</h2><p>Coba lagi dengan teks disembunyikan. Di Nederlands Oefenen kamu bisa menjawab soal Luisteren tentang teks ini.</p><div class="row c"><button type="button" class="btn" data-a="again">Dari awal</button><button type="button" class="btn ghost" data-a="go" data-h="#/teks">Teks lain</button></div></section>';
+    H = { again: () => { i = 0; show(true); } };
+  };
+  show(false);
+}
+
+/* ---------- spreektaken met opname ---------- */
+const MR = window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+function taskList() {
+  const ls = DATA.speak.filter(r => lvlOK(r.l));
+  const grp = (p, t, d) => { const it = ls.filter(r => r.part === p); return it.length ? "<h2>" + t + '</h2><p class="muted">' + d + '</p><div class="list">' + it.map(r => '<button type="button" class="item" data-a="go" data-h="#/tugas/' + encodeURIComponent(r.id) + '"><span lang="nl">' + esc(r.sit) + '</span><span class="tag">' + r.l + "</span></button>").join("") + "</div>" : ""; };
+  view.innerHTML = back("#/", "Beranda") + '<div><h1>⏱️ Tugas bicara</h1><p class="muted" style="margin-top:.25rem">Seperti ujian Spreken: baca situasinya, bersiap sebentar, lalu bicara dengan batas waktu. Jawabanmu direkam. Setelah itu kamu bisa mendengarkannya lagi dan mengirimnya ke gurumu lewat WhatsApp.</p></div>' +
+    (MR ? "" : '<p class="note warn">Browser ini tidak bisa merekam. Pakai Google Chrome atau Microsoft Edge versi terbaru.</p>') + lvlSeg() +
+    grp(1, "Bagian 1: jawaban pendek", "Satu atau dua kalimat. 20 detik.") + grp(2, "Bagian 2: jawaban lebih panjang", "Beri pendapat, alasan, atau contoh. 30 detik.");
+  H = { lvl: lvlH(taskList) };
+}
+function taskView(id) {
+  const T = DATA.speak.find(x => x.id === id); if (!T) return go("#/tugas");
+  let stream = null, mr = null, chunks = [], iv = null, wav = null, url = "", recOn = !!MR;
+  const stopAll = () => { clearInterval(iv); try { if (mr && mr.state !== "inactive") mr.stop(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  cleanup = () => { stopAll(); if (url) URL.revokeObjectURL(url); };
+  const head = () => back("#/tugas", "Semua tugas") + '<section class="box stack"><p class="kicker">Spreken · Bagian ' + T.part + " · " + T.l + '</p><p lang="nl" style="font-size:1.2rem;font-weight:600">' + esc(T.sit) + '</p><div class="row"><button type="button" class="btn ghost" data-a="ps">🔊 Dengarkan soal</button></div><details><summary>🇮🇩 Terjemahan</summary><p style="margin-top:.5rem">' + esc(T.help) + "</p></details></section>";
+  function idle(msg) {
+    view.innerHTML = head() + '<section class="box stack" style="text-align:center"><p>Kamu punya <b>' + T.prep + " detik</b> untuk bersiap dan <b>" + T.sec + " detik</b> untuk berbicara.</p>" +
+      (MR ? '<label class="row c"><input type="checkbox" data-c="rec"' + (recOn ? " checked" : "") + "> Rekam jawabanku</label>" : "") +
+      (msg ? '<p class="note warn">' + msg + "</p>" : "") +
+      '<div class="row c"><button type="button" class="btn big" data-a="start">▶ Mulai</button></div></section>';
+    H.rec = t => { recOn = t.checked; };
+  }
+  function phase(kind, secs, next) {
+    const lbl = kind === "prep" ? "Bersiap: pikirkan jawabanmu" : (recOn ? "🔴 Merekam · bicara sekarang, keras-keras!" : "Bicara sekarang, keras-keras!");
+    view.innerHTML = head() + '<section class="box stack"><p class="phase" role="status">' + lbl + '</p><p class="timer" id="tm" role="timer">' + secs + '</p><div class="bar"><span id="tb" style="width:0"></span></div><div class="row c">' +
+      (kind === "speak" ? '<button type="button" class="btn" data-a="early">Selesai</button>' : '<button type="button" class="btn" data-a="skipprep">Langsung bicara</button>') + '<button type="button" class="btn ghost" data-a="cancel">Batal</button></div></section>';
+    const t0 = Date.now(); clearInterval(iv);
+    H.early = () => { clearInterval(iv); next(); };
+    H.skipprep = () => { clearInterval(iv); next(); };
+    iv = setInterval(() => {
+      const el = (Date.now() - t0) / 1000, left = Math.max(0, secs - el);
+      const tm = $("#tm"), tb = $("#tb"); if (!tm) { clearInterval(iv); return; }
+      tm.textContent = Math.ceil(left); tb.style.width = Math.min(100, el / secs * 100) + "%";
+      if (left <= 0) { clearInterval(iv); next(); }
+    }, 200);
+  }
+  async function start() {
+    hush(); wav = null; if (url) { URL.revokeObjectURL(url); url = ""; }
+    if (recOn) {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) { idle(SR_ERR[e && e.name === "NotFoundError" ? "audio-capture" : "not-allowed"]); return; }
+    }
+    phase("prep", T.prep, speak);
+  }
+  function speak() {
+    beep();
+    if (recOn && stream) {
+      chunks = [];
+      try { mr = new MediaRecorder(stream); } catch (e) { mr = null; }
+      if (mr) { mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); }
+    }
+    phase("speak", T.sec, finish);
+  }
+  function finish() {
+    beep();
+    const after = blob => { stopAll(); done(blob); };
+    if (mr && mr.state !== "inactive") { mr.onstop = () => after(new Blob(chunks, { type: mr.mimeType || "audio/webm" })); try { mr.stop(); } catch (e) { after(null); } }
+    else after(null);
+  }
+  async function done(blob) {
+    view.innerHTML = head() + '<section class="box stack"><p class="kicker">Waktu habis</p><h2>Bagaimana jawabanmu?</h2>' +
+      (blob ? '<div><h3>🎧 Rekamanmu</h3><audio id="au" controls></audio><p class="muted" id="wavinfo"><small>Rekaman disiapkan …</small></p></div>' : "") +
+      '<div><h3>Contoh jawaban</h3><p lang="nl" style="margin-top:.25rem">' + esc(T.model) + '</p><div class="row" style="margin-top:.5rem"><button type="button" class="btn ghost" data-a="pm">🔊 Dengarkan contoh</button><button type="button" class="btn ghost" data-a="go" data-h="#/tugas/' + encodeURIComponent(T.id) + '" id="again">↺ Coba lagi</button><button type="button" class="btn ghost" data-a="drill">💬 Latih contoh ini</button></div></div>' +
+      '<div><h3>Cek dirimu</h3><p class="muted">Centang yang sudah kamu lakukan.</p><ul class="checks" style="margin-top:.5rem">' + T.check.map((c, i) => '<li><label><input type="checkbox" data-ci="' + i + '"><span>' + esc(c) + "</span></label></li>").join("") + "</ul></div></section>" +
+      '<section class="box stack"><h3>📤 Kirim ke gurumu</h3>' +
+      (blob ? '<p class="muted">Gurumu mendengarkan rekamanmu dan memberi masukan. Pesan berisi tugasnya dan hasil cek-mu.</p><div class="row"><button type="button" class="btn wa" data-a="share" id="sharebtn" disabled>Kirim lewat WhatsApp</button><button type="button" class="btn ghost" data-a="dl" id="dlbtn" disabled>💾 Simpan rekaman</button></div><div id="shareout"></div>'
+        : '<p class="muted">Tidak ada rekaman. Centang <b>Rekam jawabanku</b> dan coba lagi kalau gurumu mau mendengar jawabanmu.</p>') + "</section>";
+    if (!blob) return;
+    wav = await toWav(blob).catch(() => null);
+    const file = wav || blob, ext = wav ? "wav" : (/ogg/.test(blob.type) ? "ogg" : /mp4/.test(blob.type) ? "m4a" : "webm");
+    const name = "spreken-" + T.id + "-" + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "") + "." + ext;
+    url = URL.createObjectURL(file);
+    const au = $("#au"); if (au) au.src = url;
+    const wi = $("#wavinfo"); if (wi) wi.innerHTML = "<small>" + esc(name) + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB</small>";
+    const sb = $("#sharebtn"), db = $("#dlbtn"); if (sb) sb.disabled = false; if (db) db.disabled = false;
+    H.dl = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    H.share = async () => {
+      const txt = msgText(T);
+      const f = new File([file], name, { type: file.type || "audio/wav" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: "Spreken: " + T.id, text: txt }); $("#shareout").innerHTML = '<p class="muted">Terkirim? Pilih WhatsApp lalu gurumu di menu berbagi.</p>'; return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      // Reserve: bestand opslaan + WhatsApp openen met het bericht; de leerling voegt het bestand toe.
+      H.dl();
+      const wa = "https://wa.me/" + (P.wa || "") + "?text=" + encodeURIComponent(txt);
+      $("#shareout").innerHTML = '<ol class="rules" style="margin:.75rem 0 0;padding-left:1.25rem;display:grid;gap:.35rem"><li>Rekaman <b>' + esc(name) + "</b> sudah disimpan di folder <b>Unduhan</b> (Downloads).</li><li>Tekan tombol hijau di bawah. WhatsApp terbuka dengan pesan untuk gurumu.</li><li>Di WhatsApp, tekan 📎 (atau +) › <b>Dokumen</b>, pilih file rekamannya, lalu kirim.</li></ol>" +
+        '<div class="row" style="margin-top:.75rem"><a class="btn wa" href="' + wa + '" target="_blank" rel="noopener">Buka WhatsApp</a></div>';
+    };
+  }
+  const msgText = T => {
+    const ticks = $$("[data-ci]"), n = ticks.filter(x => x.checked).length;
+    return "Spreekopdracht (" + T.l + ", deel " + T.part + ", " + T.sec + " seconden)\n" + T.sit + "\n\nZelfcontrole: " + n + " van " + T.check.length + " punten\n" +
+      T.check.map((c, i) => (ticks[i] && ticks[i].checked ? "✅ " : "⬜ ") + c).join("\n") + "\n\nWilt u mijn opname beluisteren en mij feedback geven? Dank u wel!";
+  };
+  H = {
+    ps: () => say(T.sit), pm: () => say(T.model), start, cancel: () => { stopAll(); idle(); },
+    drill: () => {
+      stopAll();
+      const parts = T.model.match(/[^.!?]+[.!?]+/g) || [T.model]; let i = 0;
+      const show = () => { const b = sayBox({ nl: parts[i].trim() }, { title: "Contoh jawaban", pos: i, of: parts.length, prev: i > 0 ? () => { i--; show(); } : null, next: i < parts.length - 1 ? () => { i++; show(); } : () => idle() });
+        view.innerHTML = head() + b.html; H = Object.assign({ ps: () => say(T.sit), start }, b.h); b.draw(); b.auto(); };
+      show();
+    }
+  };
+  idle();
+}
+let actx = null;
+function beep() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .3); } catch (e) {}
+}
+// Opname omzetten naar WAV (16 kHz mono): speelt overal af, ook in WhatsApp, en mag gedeeld worden.
+async function toWav(blob) {
+  const C = window.AudioContext || window.webkitAudioContext, ctx = new C();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close && ctx.close();
+  const rate = 16000, len = Math.ceil(buf.duration * rate);
+  const off = new OfflineAudioContext(1, len, rate), src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const d = (await off.startRendering()).getChannelData(0);
+  let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const gain = peak > 0 && peak < .5 ? .9 / peak : 1;
+  const ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + d.length * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) { const s = Math.max(-1, Math.min(1, d[i] * gain)); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+  return new Blob([ab], { type: "audio/wav" });
+}
+
+/* ---------- uitspraak: klanken en woordparen ---------- */
+function pairView() {
+  const words2 = DATA.pairs.flatMap(p => [[p[0], p[2], p[4]], [p[1], p[3], p[4]]]);
+  view.innerHTML = back("#/", "Beranda") + '<div><h1>👄 Pelafalan</h1><p class="muted" style="margin-top:.25rem">Pasangan kata ini hanya berbeda satu bunyi. Tekan sebuah kata, dengarkan, lalu tekan 🎤 dan ucapkan kata itu. Apakah komputer mendengar kata yang benar, atau pasangannya?</p></div>' + srNote() + voiceNote() +
+    '<section class="box stack" id="pp"></section>' +
+    '<details class="box"><summary>Bunyi yang sulit untuk penutur bahasa Indonesia</summary><div class="stack" style="margin-top:.75rem">' +
+    DATA.klank.map(k => '<div><b lang="nl">' + esc(k[0]) + "</b> · " + esc(k[1]) + '<div class="row" style="margin-top:.35rem">' + k[2].split(", ").map(w => '<button type="button" class="btn ghost" data-a="kw" data-w="' + esc(w) + '" lang="nl">' + esc(w) + "</button>").join("") + "</div></div>").join("") +
+    '<p class="muted"><small>Tekan kata untuk memilihnya di atas, lalu ucapkan dengan 🎤.</small></p></div></details>';
+  let sel = null, res = null, listening = false;
+  const other = w => { const p = DATA.pairs.find(p => p[0] === w || p[1] === w); return p ? (p[0] === w ? p[1] : p[0]) : null; };
+  function draw() {
+    $("#pp").innerHTML = DATA.pairs.map(p => '<div><p class="kicker">' + esc(p[4]) + '</p><div class="pair" style="margin-top:.35rem">' + [[p[0], p[2]], [p[1], p[3]]].map(w => '<button type="button" class="wbtn' + (sel === w[0] ? " sel" + (res && !res.err ? (res.ok ? " ok" : " no") : "") : "") + '" data-a="pick" data-w="' + esc(w[0]) + '"><b lang="nl">' + esc(w[0]) + '</b><small class="muted">' + esc(w[1]) + "</small></button>").join("") + "</div></div>").join("") +
+      '<div class="say" style="position:sticky;bottom:0;background:var(--surface);padding:.75rem 0 .25rem;border-top:1px solid var(--line)">' +
+      (sel ? '<p>Ucapkan: <b lang="nl" style="font-size:1.3rem">' + esc(sel) + '</b> <button type="button" class="btn ghost" data-a="ply" aria-label="Dengarkan">🔊</button></p>' : '<p class="muted">Pilih sebuah kata dulu.</p>') +
+      '<button type="button" class="mic' + (listening ? " on" : "") + '" data-a="pmic"' + (SR && sel ? "" : " disabled") + ' aria-label="Ucapkan kata">🎤</button>' +
+      '<p id="pinfo" aria-live="polite">' + (listening ? "Bicara sekarang …" : res ? (res.err ? (SR_ERR[res.err] || esc(res.err)) : res.ok ? "✅ Benar! Komputer mendengar <b lang=\"nl\">" + esc(sel) + "</b>." : res.pair ? "❌ Komputer mendengar <b lang=\"nl\">" + esc(other(sel) || sel) + "</b>, bukan " + esc(sel) + ". Dengarkan lagi dan coba lagi." : "🤔 Komputer mendengar: <i lang=\"nl\">" + esc(res.said) + "</i>. Coba lagi, pelan dan jelas.") : "") + "</p></div>";
+  }
+  const pick = w => { sel = w; res = null; draw(); say(w); };
+  H = {
+    pick: b => pick(b.dataset.w), kw: b => { pick(b.dataset.w); $("#pp").scrollIntoView({ behavior: "smooth" }); }, ply: () => sel && say(sel),
+    pmic: () => {
+      if (listening) { stopListen(); return; }
+      listening = true; res = null; draw();
+      listen(r => {
+        listening = false;
+        if (r.err) res = r.err === "aborted" ? null : { err: r.err };
+        else {
+          const hs = r.alts.map(a => words(a).map(norm)), o = other(sel) ? norm(other(sel)) : null, t = norm(sel), f = hs[0] || [];
+          const ok = f.includes(t) || (!(o && f.includes(o)) && hs.some(h => h.includes(t)));
+          res = { ok, pair: !ok && !!o && hs.some(h => h.includes(o)), said: r.alts[0] };
+        }
+        draw();
+      });
+    }
+  };
+  draw();
+}
+
+/* ---------- hulp ---------- */
+function helpView() {
+  view.innerHTML = back("#/", "Beranda") + '<section class="box stack"><h1>❓ Bantuan</h1>' +
+    "<h3>Mikrofon tidak bekerja</h3><ul><li>Pakai <b>Google Chrome</b> atau <b>Microsoft Edge</b>. Firefox tidak bisa mengenali suara.</li><li>Saat browser bertanya, pilih <b>Izinkan</b> (Allow) untuk mikrofon.</li><li>Sudah terlanjur memblokir? Klik ikon gembok di kiri alamat web › Mikrofon › Izinkan, lalu muat ulang halaman.</li><li>Windows: Pengaturan › Privasi &amp; keamanan › Mikrofon: izinkan aplikasi desktop dan browser memakai mikrofon.</li></ul>" +
+    "<h3>Komputer salah mendengar</h3><p>Pengenalan suara tidak sempurna. Bicara pelan, jelas, dan cukup keras, dan jangan terlalu dekat ke mikrofon. Kalau satu kata selalu merah, dengarkan contohnya dengan 🐢 Pelan. Nama orang dan angka kadang salah dikenali; itu tidak apa-apa.</p>" +
+    "<h3>Mengirim rekaman</h3><p>Di ponsel, tombol <b>Kirim lewat WhatsApp</b> langsung membuka menu berbagi. Di laptop, rekaman disimpan dulu di folder Unduhan; lalu WhatsApp terbuka dan kamu menambahkan file itu sebagai dokumen. Rekaman tidak disimpan di internet; hanya gurumu yang menerimanya.</p>" +
+    '<h3>Privasi</h3><p class="muted">Untuk mengenali suara, Chrome dan Edge mengirim suaramu ke layanan pengenalan suara Google atau Microsoft. Rekaman tugas bicara tetap di perangkatmu sampai kamu mengirimnya sendiri. Pengaturan disimpan hanya di perangkat ini.</p></section>';
+}
+
+if (DATA) route(); else view.innerHTML = '<p class="note warn">Data tidak ditemukan.</p>';
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
