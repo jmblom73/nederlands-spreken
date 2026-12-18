@@ -19,7 +19,7 @@ const ok = (c, m) => { if (!c) { console.log("FOUT:", m); process.exitCode = 1; 
   const p = await ctx.newPage();
   const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto("http://localhost:8131/");
-  ok(await p.locator(".card").count() === 4, "4 kaarten op home");
+  ok(await p.locator(".card").count() === 5, "5 kaarten op home");
   await p.screenshot({ path: shots + "/home.png", fullPage: true });
   // zinnen
   await p.click("text=Ucapkan kalimat");
@@ -73,6 +73,30 @@ const ok = (c, m) => { if (!c) { console.log("FOUT:", m); process.exitCode = 1; 
   await p.evaluate(() => window.__next = "zoon"); await p.click("[data-a=pmic]");
   await p.waitForFunction(() => /✅/.test(document.querySelector("#pinfo").textContent)); ok(true, "paar goed herkend");
   await p.screenshot({ path: shots + "/ucap.png", fullPage: true });
+  // proefexamen Spreken (tijden versneld)
+  await p.goto("http://localhost:8131/#/ujian"); await p.evaluate(() => { window.__xs = 0.04; window.__say = []; });
+  ok((await p.locator("h1").innerText()).includes("Spreken"), "examen-intro");
+  await p.screenshot({ path: shots + "/ujian-intro.png", fullPage: true });
+  await p.click("[data-a=xstart]"); await p.waitForSelector("#xph");
+  ok(/Opdracht 1 van 16/i.test(await p.locator(".kicker").first().innerText()), "opdracht 1 van 16");
+  await p.waitForFunction(() => /Spreek nu/.test((document.querySelector("#xph") || {}).textContent || "")); await p.screenshot({ path: shots + "/ujian-spreek.png", fullPage: true });
+  await p.waitForFunction(() => /Opdracht 9 van 16/.test(document.body.textContent), null, { timeout: 60000 }); ok(true, "deel 2 begint bij opdracht 9: " + await p.locator(".kicker").first().innerText());
+  await p.waitForSelector("#sharebtn:not([disabled])", { timeout: 90000 });
+  ok(await p.locator("audio[data-k]").count() === 16, "16 losse opnames");
+  ok((await p.evaluate(() => window.__say.length)) >= 16, "16 vragen voorgelezen");
+  ok((await p.locator("#wavinfo").innerText()).includes(".wav"), "één wav: " + await p.locator("#wavinfo").innerText());
+  await p.locator("[data-xk='0']").first().check();
+  await p.evaluate(() => { navigator.canShare = () => false; });
+  const dl2 = p.waitForEvent("download"); await p.click("#sharebtn"); const d2 = await dl2;
+  const b2 = fs.readFileSync(await d2.path()); ok(b2.slice(0, 4).toString() === "RIFF" && b2.length > 100000, "examen-wav " + b2.length + " bytes");
+  const h2 = decodeURIComponent(await p.locator("a.btn.wa").getAttribute("href"));
+  ok(/16\. \[\d+:\d\d\]/.test(h2) && h2.includes("zelfcontrole 1/"), "bericht met tijden per opdracht");
+  await p.screenshot({ path: shots + "/ujian-klaar.png", fullPage: true });
+  // stoppen halverwege
+  await p.goto("http://localhost:8131/#/"); await p.goto("http://localhost:8131/#/ujian"); await p.evaluate(() => { window.__xs = 0.04; });
+  await p.click("[data-a=xstart]"); await p.waitForFunction(() => /Opdracht 3 van 16/.test(document.body.textContent), null, { timeout: 30000 });
+  await p.click("[data-a=xstop]"); await p.click("[data-a=xquit]");
+  await p.waitForSelector("text=Klaar!"); ok(/van 16 opdrachten gedaan/.test(await p.locator("main, body").first().innerText()), "stoppen toont resultaat");
   // telefoon
   const m = await b.newPage({ viewport: { width: 390, height: 844 } });
   await m.goto("http://localhost:8131/#/tugas/" + "gezond"); await m.screenshot({ path: shots + "/tel-taak.png", fullPage: true });

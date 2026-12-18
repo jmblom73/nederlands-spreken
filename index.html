@@ -221,6 +221,7 @@ function route() {
   else if (p[0] === "teks") textList();
   else if (p[0] === "tugas" && p[1]) taskView(p[1]);
   else if (p[0] === "tugas") taskList();
+  else if (p[0] === "ujian") examView();
   else if (p[0] === "ucap") pairView();
   else if (p[0] === "bantuan") helpView();
   else home();
@@ -244,6 +245,7 @@ function home() {
     card("#/zinnen", "💬", "Ucapkan kalimat", nS.toLocaleString("id-ID") + " kalimat sehari-hari per tema. Dengarkan, ucapkan, lihat hasilnya.") +
     card("#/teks", "🎧", "Dialog dan teks", DATA.texts.length + " dialog dan pengumuman dari Luisteren. Tirukan kalimat demi kalimat.") +
     card("#/tugas", "⏱️", "Tugas bicara (ujian)", DATA.speak.length + " tugas seperti ujian Spreken. Rekam jawabanmu dan kirim ke gurumu.") +
+    card("#/ujian", "🎓", "Ujian latihan Spreken", "Semua " + DATA.speak.length + " tugas berturut-turut, seperti ujian asli. Semua jawaban direkam dan bisa dikirim ke gurumu.") +
     card("#/ucap", "👄", "Pelafalan", "Bunyi yang sulit dan pasangan kata seperti zon – zoon. Apakah komputer mendengar kata yang benar?") +
     "</div>" +
     '<details class="box"><summary>⚙️ Pengaturan</summary><div class="stack" style="margin-top:.75rem">' +
@@ -460,6 +462,145 @@ function taskView(id) {
   };
   idle();
 }
+/* ---------- proefexamen Spreken: 16 opdrachten achter elkaar, alles opgenomen ---------- */
+// Zoals het Staatsexamen NT2 (programma I): deel 1 = 8 korte taken (20 s), deel 2 = 8 langere taken (30 s).
+// De vraag wordt voorgelezen, dan een piep, spreektijd, en weer een piep. Geen bedenktijd, niet pauzeren, niet herhalen.
+const XS = () => window.__xs || 1; // alleen voor tests: tijden versnellen
+function examTasks() { return [1, 2].flatMap(p => DATA.speak.filter(t => t.part === p)); }
+function examView() {
+  const L = examTasks(), n = L.length;
+  const n1 = L.filter(t => t.part === 1).length, n2 = n - n1;
+  const s1 = (L.find(t => t.part === 1) || {}).sec || 20, s2 = (L.find(t => t.part === 2) || {}).sec || 30;
+  const mins = Math.round((L.reduce((a, t) => a + t.sec, 0) + n * 15) / 60);
+  let stream = null, mr = null, chunks = [], iv = null, tm = null, i = -1, stopped = false, recs = [], urls = [];
+  const clear = () => { clearInterval(iv); clearTimeout(tm); };
+  const stopStream = () => { try { if (mr && mr.state !== "inactive") { mr.onstop = null; mr.stop(); } } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  cleanup = () => { stopped = true; clear(); hush(); stopStream(); urls.forEach(u => URL.revokeObjectURL(u)); };
+  function intro(msg) {
+    view.innerHTML = back("#/", "Beranda") + '<section class="box stack"><p class="kicker">Proefexamen</p><h1>🎓 Spreken</h1>' +
+      '<p lang="nl">Dit proefexamen gaat zoals het echte examen Spreken. Je krijgt <b>' + n + " opdrachten</b> achter elkaar, in twee delen:</p>" +
+      '<ul lang="nl"><li><b>Deel 1:</b> ' + n1 + " korte opdrachten. Je hebt steeds <b>" + s1 + " seconden</b> om te antwoorden.</li><li><b>Deel 2:</b> " + n2 + " langere opdrachten. Je hebt steeds <b>" + s2 + " seconden</b>. Geef je mening en een reden.</li></ul>" +
+      '<p lang="nl">Je leest en hoort de vraag één keer. Daarna hoor je een <b>piep</b>: begin dan meteen te praten. Na de spreektijd hoor je weer een piep en komt de volgende opdracht. Je kunt niet pauzeren of een opdracht herhalen.</p>' +
+      '<p lang="nl">Alles wordt opgenomen. Na afloop luister je je antwoorden terug en kun je ze in één bestand naar je docent sturen. Het examen duurt ongeveer <b>' + mins + " minuten</b>.</p>" +
+      '<details><summary>🇮🇩 Penjelasan dalam bahasa Indonesia</summary><div class="stack" style="margin-top:.5rem"><p>Ujian latihan ini berjalan seperti ujian Spreken yang asli: ' + n + " tugas berturut-turut. Bagian 1: " + n1 + " tugas pendek, masing-masing " + s1 + " detik. Bagian 2: " + n2 + " tugas lebih panjang, masing-masing " + s2 + " detik; beri pendapat dan alasan.</p><p>Soal dibacakan dan ditampilkan <b>satu kali</b>. Lalu terdengar bunyi <b>bip</b>: langsung bicara. Setelah waktunya habis terdengar bip lagi dan tugas berikutnya mulai. Tidak bisa berhenti sebentar atau mengulang soal. Tidak ada waktu berpikir, sama seperti ujian asli.</p><p>Semua jawaban direkam. Setelah selesai kamu bisa mendengarkannya lagi dan mengirim satu file ke gurumu. Lamanya kira-kira " + mins + " menit. Duduk di tempat yang tenang dan pakai headset kalau ada.</p></div></details>" +
+      (msg ? '<p class="note warn">' + msg + "</p>" : "") +
+      (MR ? "" : '<p class="note warn">Browser ini tidak bisa merekam. Ujiannya tetap bisa, tetapi tanpa rekaman. Pakai Google Chrome atau Microsoft Edge kalau mau mengirim jawabanmu ke gurumu.</p>') +
+      voiceNote() +
+      '<div class="row c"><button type="button" class="btn big' + (MR ? " rec" : "") + '" data-a="xstart">▶ Start het examen</button></div></section>';
+  }
+  async function begin() {
+    hush(); recs = []; stopped = false;
+    if (MR) {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+      catch (e) { intro(SR_ERR[e && e.name === "NotFoundError" ? "audio-capture" : "not-allowed"]); return; }
+    }
+    i = -1; next();
+  }
+  const head = T => '<section class="box stack"><div class="row" style="justify-content:space-between"><p class="kicker">Deel ' + T.part + " · Opdracht " + (i + 1) + " van " + n + '</p><button type="button" class="linkbtn" data-a="xstop">Examen stoppen</button></div>' +
+    '<div class="bar"><span style="width:' + Math.round(i / n * 100) + '%"></span></div><p lang="nl" style="font-size:1.25rem;font-weight:600">' + esc(T.sit) + '</p><div id="xconf"></div>';
+  function next() {
+    if (stopped) return;
+    i++; if (i >= n) return finish();
+    const T = L[i];
+    view.innerHTML = head(T) + '<p class="phase" role="status" id="xph">🔊 Luister en lees de vraag.</p><p class="timer" id="tm" role="timer" aria-hidden="true">&nbsp;</p><div class="bar"><span id="tb" style="width:0"></span></div></section>';
+    say(T.sit, false, 0, () => { if (stopped || L[i] !== T) return; tm = setTimeout(() => talk(T), 700 * XS()); });
+  }
+  function talk(T) {
+    if (stopped) return;
+    chunks = []; mr = null;
+    if (stream) { try { mr = new MediaRecorder(stream); mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; } catch (e) { mr = null; } }
+    beep();
+    tm = setTimeout(() => {
+      if (stopped) return;
+      if (mr) { try { mr.start(); } catch (e) { mr = null; } }
+      const ph = $("#xph"); if (ph) ph.textContent = (mr ? "🔴 " : "") + "Spreek nu! (Bicara sekarang)";
+      const secs = T.sec * XS(), t0 = Date.now();
+      iv = setInterval(() => {
+        const el = (Date.now() - t0) / 1000, left = Math.max(0, secs - el);
+        const a = $("#tm"), b = $("#tb"); if (a) a.textContent = Math.ceil(left / XS()); if (b) b.style.width = Math.min(100, el / secs * 100) + "%";
+        if (left <= 0) { clearInterval(iv); endTask(T); }
+      }, 200);
+    }, 350);
+  }
+  function endTask(T) {
+    beep();
+    const ph = $("#xph"); if (ph) ph.textContent = "De tijd is om. (Waktu habis)";
+    const store = blob => { recs[i] = { T, blob }; if (!stopped) tm = setTimeout(next, 1600 * XS()); };
+    if (mr && mr.state !== "inactive") { const m = mr; m.onstop = () => store(new Blob(chunks, { type: m.mimeType || "audio/webm" })); try { m.stop(); } catch (e) { store(null); } }
+    else store(null);
+  }
+  function askStop() {
+    const c = $("#xconf"); if (!c) return;
+    c.innerHTML = '<p class="note warn">Wil je echt stoppen? (Benar mau berhenti?) De opnames tot nu toe kun je nog beluisteren.</p><div class="row"><button type="button" class="btn" data-a="xquit">Ja, stoppen</button><button type="button" class="btn ghost" data-a="xgo">Doorgaan</button></div>';
+  }
+  function quit() {
+    stopped = true; clear(); hush();
+    const after = () => finish();
+    if (mr && mr.state !== "inactive") { const m = mr, k = i; m.onstop = () => { recs[k] = { T: L[k], blob: new Blob(chunks, { type: m.mimeType || "audio/webm" }) }; after(); }; try { m.stop(); } catch (e) { after(); } }
+    else after();
+  }
+  async function finish() {
+    stopped = true; clear(); stopStream();
+    const R = recs.filter(Boolean), has = R.some(r => r.blob);
+    view.innerHTML = back("#/", "Beranda") + '<section class="box stack"><p class="kicker">Proefexamen Spreken</p><h1>Klaar! 🎉</h1><p>' + R.length + " van " + n + " opdrachten gedaan. Luister je antwoorden terug, vergelijk ze met het voorbeeld en vink aan wat je goed deed.</p>" +
+      '<details><summary>🇮🇩 Terjemahan</summary><p style="margin-top:.5rem">Selesai! ' + R.length + " dari " + n + " tugas. Dengarkan lagi jawabanmu, bandingkan dengan contoh jawaban, dan centang yang sudah kamu lakukan dengan baik.</p></details></section>" +
+      '<section class="box stack"><h3>📤 Naar je docent sturen</h3>' + (has ? '<p class="muted">Semua jawaban jadi satu file (dengan bip di antara tugas). Pesan berisi daftar tugas dan menit mulainya.</p><p class="muted" id="wavinfo"><small>Rekaman disiapkan …</small></p><audio id="auall" controls style="width:100%"></audio><div class="row"><button type="button" class="btn wa" data-a="share" id="sharebtn" disabled>Kirim lewat WhatsApp</button><button type="button" class="btn ghost" data-a="dl" id="dlbtn" disabled>💾 Simpan rekaman</button></div><div id="shareout"></div>'
+        : '<p class="muted">Tidak ada rekaman. Buka halaman ini di Google Chrome atau Microsoft Edge dan izinkan mikrofon kalau gurumu mau mendengar jawabanmu.</p>') + "</section>" +
+      R.map((r, k) => '<section class="box stack"><p class="kicker">Deel ' + r.T.part + " · Opdracht " + (k + 1) + " · " + r.T.sec + ' s</p><p lang="nl" style="font-weight:600">' + esc(r.T.sit) + "</p>" +
+        (r.blob ? '<audio controls data-k="' + k + '" style="width:100%"></audio>' : "") +
+        '<details><summary>Voorbeeldantwoord · 🇮🇩 terjemahan soal</summary><p lang="nl" style="margin-top:.5rem">' + esc(r.T.model) + '</p><div class="row" style="margin-top:.5rem"><button type="button" class="btn ghost" data-a="pm" data-k="' + k + '">🔊 Luister</button><button type="button" class="btn ghost" data-a="go" data-h="#/tugas/' + encodeURIComponent(r.T.id) + '">💬 Oefen deze opdracht</button></div><p class="muted" style="margin-top:.5rem">' + esc(r.T.help) + "</p></details>" +
+        '<ul class="checks">' + r.T.check.map((c, j) => '<li><label><input type="checkbox" data-xk="' + k + '" data-ci="' + j + '"><span>' + esc(c) + "</span></label></li>").join("") + "</ul></section>").join("") +
+      '<div class="row c"><button type="button" class="btn ghost" data-a="go" data-h="#/ujian" id="again">↺ Nog een keer</button></div>';
+    H = { pm: b => say(R[+b.dataset.k].T.model) };
+    if (!has) return;
+    $$("audio[data-k]").forEach(a => { const r = R[+a.dataset.k]; if (r.blob) { const u = URL.createObjectURL(r.blob); urls.push(u); a.src = u; } });
+    const J = await joinWav(R).catch(() => null);
+    const file = J ? J.blob : null; if (!file) { const wi = $("#wavinfo"); if (wi) wi.textContent = "Rekaman tidak bisa digabung. Dengarkan per tugas di bawah."; return; }
+    const name = "proefexamen-spreken-" + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "") + ".wav", url = URL.createObjectURL(file); urls.push(url);
+    $("#auall").src = url;
+    $("#wavinfo").innerHTML = "<small>" + esc(name) + " · " + Math.round(J.dur) + " detik · " + Math.max(1, Math.round(file.size / 1024)) + " KB</small>";
+    $("#sharebtn").disabled = false; $("#dlbtn").disabled = false;
+    const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+    const msg = () => "Proefexamen Spreken: " + R.length + " van " + n + " opdrachten\n\n" + R.map((r, k) => {
+      const ticks = $$('[data-xk="' + k + '"]'), m = ticks.filter(x => x.checked).length;
+      return (k + 1) + ". [" + (J.starts[k] == null ? "–" : mmss(J.starts[k])) + "] " + r.T.sit + " (" + r.T.sec + " s, zelfcontrole " + m + "/" + r.T.check.length + ")";
+    }).join("\n") + "\n\nDe tijden staan voor het begin van elk antwoord in de opname. Wilt u mijn opname beluisteren en mij feedback geven? Dank u wel!";
+    H.dl = () => { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    H.share = async () => {
+      const txt = msg(), f = new File([file], name, { type: "audio/wav" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: "Proefexamen Spreken", text: txt }); $("#shareout").innerHTML = '<p class="muted">Terkirim? Pilih WhatsApp lalu gurumu di menu berbagi.</p>'; return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      H.dl();
+      const wa = "https://wa.me/" + (P.wa || "") + "?text=" + encodeURIComponent(txt);
+      $("#shareout").innerHTML = '<ol class="rules" style="margin:.75rem 0 0;padding-left:1.25rem;display:grid;gap:.35rem"><li>Rekaman <b>' + esc(name) + "</b> sudah disimpan di folder <b>Unduhan</b> (Downloads).</li><li>Tekan tombol hijau di bawah. WhatsApp terbuka dengan pesan untuk gurumu.</li><li>Di WhatsApp, tekan 📎 (atau +) › <b>Dokumen</b>, pilih file rekamannya, lalu kirim.</li></ol>" +
+        '<div class="row" style="margin-top:.75rem"><a class="btn wa" href="' + wa + '" target="_blank" rel="noopener">Buka WhatsApp</a></div>';
+    };
+  }
+  H = { xstart: begin, xstop: askStop, xquit: quit, xgo: () => { const c = $("#xconf"); if (c) c.innerHTML = ""; } };
+  intro();
+}
+// Alle antwoorden achter elkaar in één WAV (16 kHz mono), met een korte piep voor elk antwoord.
+async function joinWav(R) {
+  const C = window.AudioContext || window.webkitAudioContext, ctx = new C();
+  const bufs = [];
+  for (const r of R) { let b = null; if (r.blob) { try { b = await ctx.decodeAudioData(await r.blob.arrayBuffer()); } catch (e) { b = null; } } bufs.push(b); }
+  ctx.close && ctx.close();
+  const rate = 16000, GAP = 1, BEEP = .25, starts = [];
+  let t = .3; bufs.forEach(b => { if (b) { t += BEEP + .25; starts.push(t); t += b.duration + GAP; } else starts.push(null); });
+  if (!starts.some(s => s != null)) return null;
+  const off = new OfflineAudioContext(1, Math.ceil(t * rate), rate);
+  const voice = off.createGain(); voice.connect(off.destination);
+  bufs.forEach((b, k) => {
+    if (!b) return;
+    const o = off.createOscillator(), g = off.createGain(); o.frequency.value = 880; g.gain.value = .12; o.connect(g); g.connect(off.destination);
+    o.start(starts[k] - BEEP - .25); o.stop(starts[k] - .25);
+    const s = off.createBufferSource(); s.buffer = b; s.connect(voice); s.start(starts[k]);
+  });
+  const d = (await off.startRendering()).getChannelData(0);
+  return { blob: pcmWav(d, rate), starts, dur: t };
+}
 let actx = null;
 function beep() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .3); } catch (e) {}
@@ -471,6 +612,9 @@ async function toWav(blob) {
   const rate = 16000, len = Math.ceil(buf.duration * rate);
   const off = new OfflineAudioContext(1, len, rate), src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
   const d = (await off.startRendering()).getChannelData(0);
+  return pcmWav(d, rate);
+}
+function pcmWav(d, rate) {
   let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
   const gain = peak > 0 && peak < .5 ? .9 / peak : 1;
   const ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab);
