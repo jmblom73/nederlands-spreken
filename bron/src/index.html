@@ -114,6 +114,8 @@ footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 
 <footer><p>© 2026 jmblom73 · Bagian dari <a href="https://claude.ai/artifact/Tf3MGUDgRG35R46czxtCeg" target="_blank" rel="noopener">Nederlands Oefenen</a></p></footer>
 <script>
 const DATA = /*DATA*/null;
+// Instellingen per app (skill taal-oefenapp-v2, Spreken-module): doeltaal en link naar de hoofdapp.
+const TAAL = "nl-NL";                       // taal van spraakherkenning en stem
 const MAIN_APP = "https://claude.ai/artifact/Tf3MGUDgRG35R46czxtCeg";
 const KEY = "nederlands-spreken";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -129,14 +131,14 @@ const lvlOK = l => P.lvl === "B1" || l !== "B1";
 
 /* ---------- stem (voorlezen) ---------- */
 let VOICES = [];
-const loadVoices = () => { try { VOICES = speechSynthesis.getVoices().filter(v => /^nl([-_]|$)/i.test(v.lang)); VOICES.sort((a, b) => (/nl[-_]NL/i.test(b.lang) - /nl[-_]NL/i.test(a.lang))); } catch (e) { VOICES = []; } };
+const loadVoices = () => { try { VOICES = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === TAAL.slice(0, 2)); VOICES.sort((a, b) => (b.lang.replace("_", "-") === TAAL) - (a.lang.replace("_", "-") === TAAL)); } catch (e) { VOICES = []; } };
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function say(text, slow, who, onEnd) {
   if (!("speechSynthesis" in window)) { if (onEnd) onEnd(); return; }
   try { speechSynthesis.cancel(); } catch (e) {}
   const u = new SpeechSynthesisUtterance(text);
   const v = VOICES.length ? VOICES[(who || 0) % VOICES.length] : null;
-  u.lang = "nl-NL"; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
+  u.lang = TAAL; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
   u.rate = slow ? Math.max(.55, P.rate - .25) : P.rate;
   if (who === 1 && VOICES.length < 2) u.pitch = 1.3;
   let done = false; const end = () => { if (done) return; done = true; if (onEnd) onEnd(); };
@@ -154,7 +156,7 @@ function listen(onDone, onState) {
   stopListen();
   hush();
   const r = new SR(); rec = r;
-  r.lang = "nl-NL"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  r.lang = TAAL; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   let alts = [], last = "", err = null, ended = false;
   r.onresult = e => {
     const res = e.results[e.results.length - 1];
